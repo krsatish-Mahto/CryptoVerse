@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CryptoVerse - Markets with Charts</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = { 
+      darkMode: 'class',
+      theme: {
+        extend: {
+          animation: {
+            'fade-in': 'fadeIn 0.6s ease-out forwards',
+            'slide-up': 'slideUp 0.5s ease-out forwards',
+            'bounce-in': 'bounceIn 0.8s ease-out forwards',
+            'gradient': 'gradient 8s ease infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'shimmer': 'shimmer 2s linear infinite'
+          },
+          backgroundImage: {
+            'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.3); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes gradient {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .gradient-bg {
+      background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+      background-size: 400% 400%;
+      animation: gradient 8s ease infinite;
+    }
+    .glass {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .dark .glass {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .shimmer-effect {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-effect::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transform: translateX(-100%);
+      animation: shimmer 2s infinite;
+    }
+    .hover-lift {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-lift:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .dark .hover-lift:hover {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-gray-800 dark:to-black text-gray-900 dark:text-white min-h-screen transition-all duration-500" id="body">
+
+  <!-- Animated Background Elements -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float"></div>
+    <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" style="animation-delay: 2s;"></div>
+    <div class="absolute top-40 left-40 w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" style="animation-delay: 4s;"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="glass sticky top-0 z-50 border-b border-white/20 dark:border-gray-700/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center py-4">
+      <div class="flex items-center space-x-2 animate-bounce-in">
+        <div class="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl flex items-center justify-center">
+          <i class="fas fa-rocket text-white text-lg"></i>
+        </div>
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-500 to-blue-500 bg-clip-text text-transparent">
+          CryptoVerse
+        </h1>
+      </div>
+      
+      <div class="md:hidden">
+        <button id="mobile-menu-button" class="text-gray-700 dark:text-white focus:outline-none text-xl hover:text-cyan-500 transition-colors duration-200">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+      
+      <div id="navbar-links" class="hidden md:flex space-x-8">
+        <a href="home.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Home</a>
+        <a href="market.html" class="text-cyan-500 font-semibold relative">
+          Markets
+          <div class="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-cyan-500 to-blue-500"></div>
+        </a>
+        <a href="new_crypto.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Compare Price</a>
+        <a href="portfolio.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Portfolio</a>
+        <a href="learn_more.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Learn More</a>
+        <a href="features.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Features</a>
+        <a href="contact.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Contact us</a>
+      </div>
+      
+      <button id="themeToggle" class="hidden md:flex items-center space-x-2 glass hover:bg-white/20 dark:hover:bg-black/20 px-4 py-2 rounded-full transition-all duration-300 hover:scale-105">
+        <i id="theme-icon" class="fas fa-moon"></i>
+        <span id="theme-text">Dark</span>
+      </button>
+    </div>
+
+    <!-- Mobile menu dropdown -->
+    <div id="mobile-menu" class="md:hidden hidden px-4 pb-4 space-y-3 animate-slide-up">
+      <a href="home.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Home</a>
+      <a href="market.html" class="block text-cyan-500 font-semibold py-2">Markets</a>
+      <a href="new_crypto.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Compare Price</a>
+      <a href="portfolio.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Portfolio</a>
+      <a href="learn_more.html" class="block text-cyan-500 font-semibold py-2">Learn more</a>
+      <a href="features.html" class="block text-cyan-500 font-semibold py-2">Features</a>
+
+      
+      <a href="contact.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Contact us</a>
+      <button id="mobileThemeToggle" class="w-full text-left mt-3 glass hover:bg-white/20 dark:hover:bg-black/20 px-4 py-2 rounded-full transition-all duration-300 flex items-center space-x-2">
+        <i id="mobile-theme-icon" class="fas fa-moon"></i>
+        <span id="mobile-theme-text">Dark Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="px-4 py-8 text-center animate-fade-in">
+    <h2 class="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent animate-pulse-slow">
+      Live Crypto Markets
+    </h2>
+    <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+      Track real-time cryptocurrency prices, market caps, and trading volumes with beautiful interactive charts.
+    </p>
+  </section>
+
+  <!-- Controls -->
+  <section class="px-4 py-6 flex flex-col lg:flex-row gap-4 justify-between items-center max-w-7xl mx-auto animate-slide-up" style="animation-delay: 0.2s;">
+    <div class="relative w-full lg:w-1/3">
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <i class="fas fa-search text-gray-400"></i>
+      </div>
+      <input type="text" id="searchInput" placeholder="Search cryptocurrencies..." 
+             class="w-full pl-10 pr-4 py-3 rounded-2xl glass hover:bg-white/20 dark:hover:bg-black/20 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:scale-105" />
+    </div>
+    
+    <div class="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+      <select id="sortSelect" class="px-6 py-3 rounded-2xl glass hover:bg-white/20 dark:hover:bg-black/20 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 min-w-0 sm:min-w-[200px]">
+        <option value="market_cap_rank">Sort by Rank</option>
+        <option value="current_price">Sort by Price</option>
+        <option value="price_change_percentage_24h">Sort by % Change</option>
+        <option value="total_volume">Sort by Volume</option>
+      </select>
+      
+      <button id="refreshBtn" class="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 rounded-2xl transition-all duration-300 hover:scale-105 hover-lift flex items-center justify-center space-x-2">
+        <i id="refresh-icon" class="fas fa-sync-alt"></i>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Markets Grid/Table -->
+  <section class="px-4 pb-12 max-w-7xl mx-auto animate-slide-up" style="animation-delay: 0.4s;">
+    <!-- Mobile Cards View -->
+    <div id="mobile-cards" class="md:hidden space-y-4">
+      <!-- Cards will be populated here -->
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="hidden md:block">
+      <div class="glass rounded-3xl overflow-hidden hover-lift">
+        <div class="overflow-x-auto">
+          <table class="min-w-full table-auto">
+            <thead>
+              <tr class="bg-white/10 dark:bg-black/20 text-left text-sm font-semibold">
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Cryptocurrency</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Price (INR)</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">24h Change</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Volume</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Market Cap</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Rank</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Chart</th>
+              </tr>
+            </thead>
+            <tbody id="market-data" class="text-gray-800 dark:text-gray-200">
+              <!-- Loading skeleton -->
+              <tr class="shimmer-effect">
+                <td class="px-6 py-8 text-center" colspan="7">
+                  <div class="flex items-center justify-center space-x-2">
+                    <div class="w-6 h-6 bg-cyan-500 rounded-full animate-bounce"></div>
+                    <div class="w-6 h-6 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.1s;"></div>
+                    <div class="w-6 h-6 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+                  </div>
+                  <p class="mt-4 text-gray-600 dark:text-gray-400">Loading cryptocurrency data...</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chart Modal -->
+  <div id="chartModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden justify-center items-center z-50 p-4">
+    <div class="glass rounded-3xl shadow-2xl max-w-4xl w-full relative animate-bounce-in hover-lift">
+      <button onclick="closeModal()" class="absolute top-4 right-4 w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 z-10">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="p-8">
+        <div class="flex items-center space-x-3 mb-6">
+          <img id="chartCoinImage" src="" alt="" class="w-12 h-12 rounded-full">
+          <h3 id="chartTitle" class="text-2xl font-bold text-gray-900 dark:text-white">Price Chart</h3>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4">
+          <canvas id="priceChart" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden justify-center items-center z-40">
+    <div class="glass rounded-3xl p-8 text-center">
+      <div class="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-lg font-medium">Updating market data...</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center text-gray-500 dark:text-gray-400 py-8 border-t border-white/20 dark:border-gray-700/50 mt-12">
+    <div class="flex justify-center items-center space-x-2 mb-2">
+      <i class="fas fa-heart text-red-500 animate-pulse"></i>
+      <span>Built with love for crypto enthusiasts</span>
+    </div>
+    <p>© 2025 CryptoVerse. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    const tbody = document.getElementById("market-data");
+    const mobileCards = document.getElementById("mobile-cards");
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+    const themeToggle = document.getElementById("themeToggle");
+    const mobileThemeToggle = document.getElementById("mobileThemeToggle");
+    const body = document.getElementById("body");
+    const chartModal = document.getElementById("chartModal");
+    const loadingOverlay = document.getElementById("loadingOverlay");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    let coins = [];
+    let chart;
+    let isDark = false;
+
+    // Check for saved theme preference
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+      isDark = true;
+    }
+    updateThemeButtons();
+
+    // Fetch Data
+    async function fetchData(showLoading = false) {
+      if (showLoading) {
+        loadingOverlay.classList.remove("hidden");
+        loadingOverlay.classList.add("flex");
+        refreshBtn.querySelector('#refresh-icon').classList.add('fa-spin');
+      }
+
+      try {
+        const res = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=inr&order=market_cap_desc&per_page=50&page=1&sparkline=false&price_change_percentage=24h");
+        coins = await res.json();
+        renderTable(coins);
+        renderMobileCards(coins);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-red-500">Failed to load data. Please try again.</td></tr>';
+      } finally {
+        if (showLoading) {
+          setTimeout(() => {
+            loadingOverlay.classList.add("hidden");
+            loadingOverlay.classList.remove("flex");
+            refreshBtn.querySelector('#refresh-icon').classList.remove('fa-spin');
+          }, 1000);
+        }
+      }
+    }
+
+    // Render Table (Desktop)
+    function renderTable(data) {
+      tbody.innerHTML = "";
+      data.forEach((coin, index) => {
+        const row = document.createElement("tr");
+        row.className = "hover:bg-white/10 dark:hover:bg-black/20 cursor-pointer transition-all duration-300 border-b border-white/10 dark:border-gray-700/30";
+        row.style.animationDelay = `${index * 0.05}s`;
+        row.classList.add('animate-fade-in');
+        
+        const changeColor = coin.price_change_percentage_24h >= 0 ? 'text-green-500' : 'text-red-500';
+        const changeIcon = coin.price_change_percentage_24h >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+        
+        row.innerHTML = `
+          <td class="px-6 py-4">
+            <div class="flex items-center space-x-3">
+              <img src="${coin.image}" class="w-10 h-10 rounded-full hover:scale-110 transition-transform duration-300" />
+              <div>
+                <div class="font-semibold">${coin.name}</div>
+                <div class="text-sm text-gray-500 dark:text-gray-400">${coin.symbol.toUpperCase()}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 font-semibold">₹${coin.current_price.toLocaleString('en-IN')}</td>
+          <td class="px-6 py-4 ${changeColor} font-semibold">
+            <div class="flex items-center space-x-1">
+              <i class="fas ${changeIcon} text-xs"></i>
+              <span>${Math.abs(coin.price_change_percentage_24h).toFixed(2)}%</span>
+            </div>
+          </td>
+          <td class="px-6 py-4">₹${(coin.total_volume / 1e7).toFixed(2)}Cr</td>
+          <td class="px-6 py-4">₹${(coin.market_cap / 1e7).toFixed(2)}Cr</td>
+          <td class="px-6 py-4">
+            <span class="bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+              #${coin.market_cap_rank}
+            </span>
+          </td>
+          <td class="px-6 py-4">
+            <button class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-4 py-2 rounded-full transition-all duration-300 hover:scale-105 flex items-center space-x-1">
+              <i class="fas fa-chart-line"></i>
+              <span>View</span>
+            </button>
+          </td>
+        `;
+        row.querySelector('button').onclick = (e) => {
+          e.stopPropagation();
+          showChart(coin.id, coin.name, coin.image);
+        };
+        tbody.appendChild(row);
+      });
+    }
+
+    // Render Mobile Cards
+    function renderMobileCards(data) {
+      mobileCards.innerHTML = "";
+      data.forEach((coin, index) => {
+        const card = document.createElement("div");
+        card.className = "glass rounded-2xl p-6 hover-lift animate-fade-in";
+        card.style.animationDelay = `${index * 0.05}s`;
+        
+        const changeColor = coin.price_change_percentage_24h >= 0 ? 'text-green-500' : 'text-red-500';
+        const changeIcon = coin.price_change_percentage_24h >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+        
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center space-x-3">
+              <img src="${coin.image}" class="w-12 h-12 rounded-full" />
+              <div>
+                <h3 class="font-bold text-lg">${coin.name}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">${coin.symbol.toUpperCase()}</p>
+              </div>
+            </div>
+            <span class="bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+              #${coin.market_cap_rank}
+            </span>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Price</p>
+              <p class="font-bold text-xl">₹${coin.current_price.toLocaleString('en-IN')}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500 dark:text-gray-400">24h Change</p>
+              <p class="${changeColor} font-bold flex items-center space-x-1">
+                <i class="fas ${changeIcon} text-xs"></i>
+                <span>${Math.abs(coin.price_change_percentage_24h).toFixed(2)}%</span>
+              </p>
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Volume</p>
+              <p class="font-semibold">₹${(coin.total_volume / 1e7).toFixed(2)}Cr</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Market Cap</p>
+              <p class="font-semibold">₹${(coin.market_cap / 1e7).toFixed(2)}Cr</p>
+            </div>
+          </div>
+          
+          <button onclick="showChart('${coin.id}', '${coin.name}', '${coin.image}')" 
+                  class="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white py-3 rounded-xl transition-all duration-300 hover:scale-105 flex items-center justify-center space-x-2">
+            <i class="fas fa-chart-line"></i>
+            <span>View Chart</span>
+          </button>
+        `;
+        mobileCards.appendChild(card);
+      });
+    }
+
+    // Search Filter
+    searchInput.addEventListener("input", () => {
+      const search = searchInput.value.toLowerCase();
+      const filtered = coins.filter(coin => 
+        coin.name.toLowerCase().includes(search) || 
+        coin.symbol.toLowerCase().includes(search)
+      );
+      renderTable(filtered);
+      renderMobileCards(filtered);
+    });
+
+    // Sorting
+    sortSelect.addEventListener("change", () => {
+      const sortKey = sortSelect.value;
+      const sorted = [...coins].sort((a, b) => {
+        if (sortKey === 'price_change_percentage_24h') {
+          return b[sortKey] - a[sortKey];
+        }
+        return sortKey === 'market_cap_rank' ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey];
+      });
+      renderTable(sorted);
+      renderMobileCards(sorted);
+    });
+
+    // Theme Toggle Functions
+    function updateThemeButtons() {
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+      const mobileThemeIcon = document.getElementById('mobile-theme-icon');
+      const mobileThemeText = document.getElementById('mobile-theme-text');
+      
+      if (isDark) {
+        themeIcon.className = 'fas fa-sun';
+        themeText.textContent = 'Light';
+        mobileThemeIcon.className = 'fas fa-sun';
+        mobileThemeText.textContent = 'Light Mode';
+      } else {
+        themeIcon.className = 'fas fa-moon';
+        themeText.textContent = 'Dark';
+        mobileThemeIcon.className = 'fas fa-moon';
+        mobileThemeText.textContent = 'Dark Mode';
+      }
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      }
+      updateThemeButtons();
+    }
+
+    themeToggle?.addEventListener("click", toggleTheme);
+    mobileThemeToggle?.addEventListener("click", toggleTheme);
+
+    // Chart Modal
+    async function showChart(coinId, coinName, coinImage) {
+      try {
+        const res = await fetch(`https://api.coingecko.com/api/v3/coins/${coinId}/market_chart?vs_currency=inr&days=7`);
+        const data = await res.json();
+        const prices = data.prices.map(p => p[1]);
+        const labels = data.prices.map(p => new Date(p[0]).toLocaleDateString('en-IN'));
+
+        chartModal.classList.remove("hidden");
+        chartModal.classList.add("flex");
+        document.getElementById("chartTitle").innerText = `${coinName} - Last 7 Days`;
+        document.getElementById("chartCoinImage").src = coinImage;
+
+        const ctx = document.getElementById("priceChart").getContext("2d");
+        if (chart) chart.destroy();
+
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(16, 185, 129, 0.3)');
+        gradient.addColorStop(1, 'rgba(16, 185, 129, 0.05)');
+
+        chart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: labels,
+            datasets: [{
+              label: `${coinName} Price (INR)`,
+              data: prices,
+              borderColor: "#10b981",
+              backgroundColor: gradient,
+              fill: true,
+              tension: 0.4,
+              pointBackgroundColor: "#10b981",
+              pointBorderColor: "#ffffff",
+              pointBorderWidth: 2,
+              pointRadius: 4,
+              pointHoverRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: {
+                  color: isDark ? '#ffffff' : '#000000'
+                }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { 
+                  color: isDark ? '#9CA3AF' : '#6B7280' 
+                },
+                grid: {
+                  color: isDark ? '#374151' : '#E5E7EB'
+                }
+              },
+              y: {
+                ticks: { 
+                  color: isDark ? '#9CA3AF' : '#6B7280',
+                  callback: value => "₹" + value.toLocaleString('en-IN') 
+                },
+                grid: {
+                  color: isDark ? '#374151' : '#E5E7EB'
+                }
+              }
+            },
+            interaction: {
+              intersect: false,
+              mode: 'index'
+            },
+            elements: {
+              point: {
+                hoverBackgroundColor: "#10b981",
+                hoverBorderColor: "#ffffff"
+              }
+            }
+          }
+        });
+      } catch (error) {
+        console.error('Error loading chart:', error);
+      }
+    }
+
+    function closeModal() {
+      chartModal.classList.add("hidden");
+      chartModal.classList.remove("flex");
+      if (chart) {
+        chart.destroy();
+        chart = null;
+      }
+    }
+
+    // Close modal on outside click
+    chartModal.addEventListener('click', (e) => {
+      if (e.target === chartModal) {
+        closeModal();
+      }
+    });
+
+    // Close modal on escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !chartModal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    // Mobile Menu Toggle
+    document.getElementById("mobile-menu-button").addEventListener("click", () => {
+      const menu = document.getElementById("mobile-menu");
+      menu.classList.toggle("hidden");
+    });
+
+    // Refresh Button
+    refreshBtn.addEventListener("click", () => {
+      fetchData(true);
+    });
+
+    // Auto-refresh every 30 seconds
+    setInterval(() => {
+      fetchData(false);
+    }, 30000);
+
+    // Price update animations
+    function animatePriceChange(element, newPrice, oldPrice) {
+      if (newPrice > oldPrice) {
+        element.classList.add('text-green-500');
+        element.classList.remove('text-red-500');
+      } else if (newPrice < oldPrice) {
+        element.classList.add('text-red-500');
+        element.classList.remove('text-green-500');
+      }
+      
+      // Add pulse animation
+      element.classList.add('animate-pulse');
+      setTimeout(() => {
+        element.classList.remove('animate-pulse');
+      }, 1000);
+    }
+
+    // Intersection Observer for animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    // Observe elements for scroll animations
+    function observeElements() {
+      document.querySelectorAll('.animate-fade-in, .animate-slide-up').forEach(el => {
+        observer.observe(el);
+      });
+    }
+
+    // Initialize
+    fetchData().then(() => {
+      observeElements();
+    });
+
+    // Handle window resize
+    window.addEventListener('resize', () => {
+      if (chart) {
+        chart.resize();
+      }
+    });
+
+    // Add keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        switch(e.key) {
+          case 'k':
+            e.preventDefault();
+            searchInput.focus();
+            break;
+          case 'r':
+            e.preventDefault();
+            fetchData(true);
+            break;
+        }
+      }
+    });
+
+    // Add search shortcuts info
+    searchInput.setAttribute('placeholder', 'Search cryptocurrencies... (Ctrl+K)');
+
+    // Performance optimization: Debounce search
+    let searchTimeout;
+    searchInput.addEventListener("input", () => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        const search = searchInput.value.toLowerCase();
+        const filtered = coins.filter(coin => 
+          coin.name.toLowerCase().includes(search) || 
+          coin.symbol.toLowerCase().includes(search)
+        );
+        renderTable(filtered);
+        renderMobileCards(filtered);
+      }, 300);
+    });
+
+    // Add loading states for better UX
+    function showTableLoading() {
+      tbody.innerHTML = `
+        <tr class="shimmer-effect">
+          <td class="px-6 py-8 text-center" colspan="7">
+            <div class="flex items-center justify-center space-x-2">
+              <div class="w-6 h-6 bg-cyan-500 rounded-full animate-bounce"></div>
+              <div class="w-6 h-6 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.1s;"></div>
+              <div class="w-6 h-6 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+            </div>
+            <p class="mt-4 text-gray-600 dark:text-gray-400">Loading cryptocurrency data...</p>
+          </td>
+        </tr>
+      `;
+    }
+
+    // Error handling with retry
+    let retryCount = 0;
+    const maxRetries = 3;
+
+    async function fetchDataWithRetry(showLoading = false) {
+      try {
+        await fetchData(showLoading);
+        retryCount = 0;
+      } catch (error) {
+        retryCount++;
+        if (retryCount < maxRetries) {
+          console.log(`Retry ${retryCount}/${maxRetries}`);
+          setTimeout(() => fetchDataWithRetry(showLoading), 2000 * retryCount);
+        } else {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="px-6 py-8 text-center">
+                <div class="text-red-500 mb-4">
+                  <i class="fas fa-exclamation-triangle text-4xl mb-2"></i>
+                  <p>Failed to load cryptocurrency data</p>
+                </div>
+                <button onclick="location.reload()" 
+                        class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white px-6 py-2 rounded-full transition-all duration-300 hover:scale-105">
+                  <i class="fas fa-redo mr-2"></i>Retry
+                </button>
+              </td>
+            </tr>
+          `;
+        }
+      }
+    }
+
+    // Replace the original fetchData call
+    fetchDataWithRetry().then(() => {
+      observeElements();
+    });
+  </script>
+</body>
+</html>

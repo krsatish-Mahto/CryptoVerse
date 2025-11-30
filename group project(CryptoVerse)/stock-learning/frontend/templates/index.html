@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+  <div>
+    <h1 class="text-3xl font-bold">Industry-Oriented Stock Market Courses</h1>
+    <p class="mt-4">Practical courses, live data, case studies, and simulations.</p>
+    <a href="/courses" class="mt-6 inline-block px-4 py-2 bg-blue-600 text-white rounded">Browse Courses</a>
+  </div>
+  <div>
+    <div id="market-tile" class="p-4 bg-white rounded shadow">Loading market...</div>
+  </div>
+</section>
+
+<section class="mt-8">
+  <h2 class="text-2xl font-semibold">Featured Courses</h2>
+  <div id="featured" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4"></div>
+</section>
+
+<script>
+fetch('/api/market').then(r=>r.json()).then(d=>{
+  if(!d.error) document.getElementById('market-tile').innerText = 'Index price: ' + (d.c || 'n/a')
+  else document.getElementById('market-tile').innerText = 'Market data unavailable'
+}).catch(()=>document.getElementById('market-tile').innerText='Market fetch error')
+
+fetch('/api/courses').then(r=>r.json()).then(list=>{
+  const el = document.getElementById('featured')
+  list.slice(0,3).forEach(c=>{
+    const card = document.createElement('div')
+    card.className='p-4 bg-white rounded shadow'
+    card.innerHTML = `<h3 class="font-semibold">${c.title}</h3><p>${c.level} • ₹${c.price}</p><a href='/course/${c.id}' class='text-blue-600'>View</a>`
+    el.appendChild(card)
+  })
+}).catch(()=>{})
+</script>
+{% endblock %}

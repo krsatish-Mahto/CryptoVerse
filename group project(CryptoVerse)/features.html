@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CryptoVerse - Features</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = { 
+      darkMode: 'class',
+      theme: {
+        extend: {
+          animation: {
+            'fade-in': 'fadeIn 0.6s ease-out forwards',
+            'slide-up': 'slideUp 0.5s ease-out forwards',
+            'bounce-in': 'bounceIn 0.8s ease-out forwards',
+            'gradient': 'gradient 8s ease infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'shimmer': 'shimmer 2s linear infinite'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.3); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes gradient {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .glass {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .dark .glass {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .hover-lift {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-lift:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .dark .hover-lift:hover {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .feature-glow {
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-glow::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s;
+    }
+    .feature-glow:hover::before {
+      left: 100%;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-gray-800 dark:to-black text-gray-900 dark:text-white min-h-screen transition-all duration-500" id="body">
+
+  <!-- Animated Background Elements -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float"></div>
+    <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" style="animation-delay: 2s;"></div>
+    <div class="absolute top-40 left-40 w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" style="animation-delay: 4s;"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="glass sticky top-0 z-50 border-b border-white/20 dark:border-gray-700/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center py-4">
+      <div class="flex items-center space-x-2 animate-bounce-in">
+        <div class="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl flex items-center justify-center">
+          <i class="fas fa-rocket text-white text-lg"></i>
+        </div>
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-500 to-blue-500 bg-clip-text text-transparent">
+          CryptoVerse
+        </h1>
+      </div>
+      
+      <div class="md:hidden">
+        <button id="mobile-menu-button" class="text-gray-700 dark:text-white focus:outline-none text-xl hover:text-cyan-500 transition-colors duration-200">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+      
+      <div id="navbar-links" class="hidden md:flex space-x-8">
+        <a href="home.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Home</a>
+        <a href="market.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Markets</a>
+        <a href="new_crypto.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Compare Price</a>
+        <a href="portfolio.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Portfolio</a>
+        <a href="learn_more.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Learn more</a>
+        <a href="features.html" class="text-cyan-500 font-semibold relative">
+          Features
+          <div class="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-cyan-500 to-blue-500"></div>
+        </a>
+        <a href="contact.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Contact us</a>
+      </div>
+      
+      <button id="themeToggle" class="hidden md:flex items-center space-x-2 glass hover:bg-white/20 dark:hover:bg-black/20 px-4 py-2 rounded-full transition-all duration-300 hover:scale-105">
+        <i id="theme-icon" class="fas fa-moon"></i>
+        <span id="theme-text">Dark</span>
+      </button>
+    </div>
+
+    <!-- Mobile menu dropdown -->
+    <div id="mobile-menu" class="md:hidden hidden px-4 pb-4 space-y-3 animate-slide-up">
+      <a href="#" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Home</a>
+      <a href="#" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Markets</a>
+      <a href="#" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Compare Price</a>
+      <a href="#" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Portfolio</a>
+      <a href="#" class="block text-cyan-500 font-semibold py-2">Features</a>
+      <a href="#" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Contact us</a>
+      <button id="mobileThemeToggle" class="w-full text-left mt-3 glass hover:bg-white/20 dark:hover:bg-black/20 px-4 py-2 rounded-full transition-all duration-300 flex items-center space-x-2">
+        <i id="mobile-theme-icon" class="fas fa-moon"></i>
+        <span id="mobile-theme-text">Dark Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="px-4 py-12 text-center animate-fade-in">
+    <h2 class="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-emerald-600 via-blue-600 to-purple-600 bg-clip-text text-transparent animate-pulse-slow">
+      Powerful Features
+    </h2>
+    <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
+      Discover the comprehensive suite of tools designed to maximize your cryptocurrency trading potential and portfolio performance.
+    </p>
+  </section>
+
+  <!-- Features Grid -->
+  <section class="px-4 py-12 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      
+      <!-- Feature 1: Live Price Comparison -->
+      <div class="glass rounded-3xl p-8 hover-lift feature-glow animate-slide-up" style="animation-delay: 0.1s;">
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-gradient-to-r from-emerald-500 to-cyan-600 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-chart-line text-white text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">Live Price Comparison</h3>
+        </div>
+        <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+          Compare real-time prices of cryptocurrencies across multiple exchanges instantly. Identify the best buying and selling opportunities.
+        </p>
+        <div class="flex items-center space-x-2 text-emerald-500 font-semibold">
+          <i class="fas fa-check-circle"></i>
+          <span>Real-time updates</span>
+        </div>
+      </div>
+
+      <!-- Feature 2: Buy & Sell Suggestions -->
+      <div class="glass rounded-3xl p-8 hover-lift feature-glow animate-slide-up" style="animation-delay: 0.2s;">
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-exchange-alt text-white text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">Smart Trading Suggestions</h3>
+        </div>
+        <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+          Get intelligent buy and sell recommendations based on price differences across exchanges to maximize your profit margins.
+        </p>
+        <div class="flex items-center space-x-2 text-blue-500 font-semibold">
+          <i class="fas fa-brain"></i>
+          <span>AI-powered insights</span>
+        </div>
+      </div>
+
+      <!-- Feature 3: Profit Calculator -->
+      <div class="glass rounded-3xl p-8 hover-lift feature-glow animate-slide-up" style="animation-delay: 0.3s;">
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-calculator text-white text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">Advanced Profit Calculator</h3>
+        </div>
+        <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+          Calculate potential profits instantly. Enter your investment amount and see real-time profit projections based on market conditions.
+        </p>
+        <div class="flex items-center space-x-2 text-purple-500 font-semibold">
+          <i class="fas fa-chart-bar"></i>
+          <span>Instant calculations</span>
+        </div>
+      </div>
+
+      <!-- Feature 4: Portfolio Tracking -->
+      <div class="glass rounded-3xl p-8 hover-lift feature-glow animate-slide-up" style="animation-delay: 0.4s;">
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-gradient-to-r from-yellow-500 to-orange-600 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-wallet text-white text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">Personal Portfolio Management</h3>
+        </div>
+        <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+          Track your favorite cryptocurrencies in a personalized portfolio. Add, remove, and monitor your investments with ease.
+        </p>
+        <div class="flex items-center space-x-2 text-yellow-500 font-semibold">
+          <i class="fas fa-star"></i>
+          <span>Customizable tracking</span>
+        </div>
+      </div>
+
+      <!-- Feature 5: Price Alerts -->
+      <div class="glass rounded-3xl p-8 hover-lift feature-glow animate-slide-up" style="animation-delay: 0.5s;">
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-gradient-to-r from-red-500 to-pink-600 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-bell text-white text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">Smart Price Alerts</h3>
+        </div>
+        <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+          Set custom price and percentage alerts. Get instant notifications when coins hit your target values or thresholds.
+        </p>
+        <div class="flex items-center space-x-2 text-red-500 font-semibold">
+          <i class="fas fa-lightning-bolt"></i>
+          <span>Instant notifications</span>
+        </div>
+      </div>
+
+      <!-- Feature 6: User Experience -->
+      <div class="glass rounded-3xl p-8 hover-lift feature-glow animate-slide-up" style="animation-delay: 0.6s;">
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-gradient-to-r from-teal-500 to-green-600 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-user-friends text-white text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">Intuitive User Experience</h3>
+        </div>
+        <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+          Designed for everyone - from crypto beginners to trading experts. Clean, modern interface with powerful functionality.
+        </p>
+        <div class="flex items-center space-x-2 text-teal-500 font-semibold">
+          <i class="fas fa-heart"></i>
+          <span>User-friendly design</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Statistics Section -->
+  <section class="px-4 py-16 max-w-6xl mx-auto animate-fade-in">
+    <div class="glass rounded-3xl p-12 text-center hover-lift">
+      <h3 class="text-3xl font-bold mb-12 text-gray-900 dark:text-white">
+        Why Choose CryptoVerse?
+      </h3>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+        <div class="animate-bounce-in" style="animation-delay: 0.2s;">
+          <div class="text-4xl font-bold bg-gradient-to-r from-emerald-500 to-cyan-600 bg-clip-text text-transparent mb-4">
+            50+
+          </div>
+          <p class="text-lg text-gray-600 dark:text-gray-400">Exchanges Monitored</p>
+        </div>
+        
+        <div class="animate-bounce-in" style="animation-delay: 0.4s;">
+          <div class="text-4xl font-bold bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent mb-4">
+            24/7
+          </div>
+          <p class="text-lg text-gray-600 dark:text-gray-400">Real-time Tracking</p>
+        </div>
+        
+        <div class="animate-bounce-in" style="animation-delay: 0.6s;">
+          <div class="text-4xl font-bold bg-gradient-to-r from-purple-500 to-pink-600 bg-clip-text text-transparent mb-4">
+            1000+
+          </div>
+          <p class="text-lg text-gray-600 dark:text-gray-400">Cryptocurrencies</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="px-4 py-16 text-center animate-slide-up">
+    <div class="max-w-4xl mx-auto">
+      <h3 class="text-3xl md:text-4xl font-bold mb-6 text-gray-900 dark:text-white">
+        Ready to Start Trading Smarter?
+      </h3>
+      <p class="text-xl text-gray-600 dark:text-gray-400 mb-8 leading-relaxed">
+        Join thousands of traders who are already using CryptoVerse to maximize their cryptocurrency investments.
+      </p>
+      
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button class="bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-600 hover:to-cyan-700 text-white px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 hover:scale-105 hover-lift flex items-center justify-center space-x-2">
+          <i class="fas fa-rocket"></i>
+          <span> <a href="learn_more.html">Get Started Free</a></span>
+        </button>
+        
+        <button class="glass hover:bg-white/20 dark:hover:bg-black/20 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 hover:scale-105 hover-lift flex items-center justify-center space-x-2">
+          <i class="fas fa-play"></i>
+          <span>Watch Demo</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="text-center text-gray-500 dark:text-gray-400 py-8 border-t border-white/20 dark:border-gray-700/50 mt-12">
+    <div class="flex justify-center items-center space-x-2 mb-2">
+      <i class="fas fa-chart-line text-emerald-500 animate-pulse"></i>
+      <span>Empowering smart crypto trading decisions</span>
+    </div>
+    <p>© 2025 CryptoVerse. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    let isDark = false;
+
+    // Check for saved theme preference
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+      isDark = true;
+    }
+    updateThemeButtons();
+
+    function updateThemeButtons() {
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+      const mobileThemeIcon = document.getElementById('mobile-theme-icon');
+      const mobileThemeText = document.getElementById('mobile-theme-text');
+      
+      if (isDark) {
+        themeIcon.className = 'fas fa-sun';
+        themeText.textContent = 'Light';
+        mobileThemeIcon.className = 'fas fa-sun';
+        mobileThemeText.textContent = 'Light Mode';
+      } else {
+        themeIcon.className = 'fas fa-moon';
+        themeText.textContent = 'Dark';
+        mobileThemeIcon.className = 'fas fa-moon';
+        mobileThemeText.textContent = 'Dark Mode';
+      }
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      }
+      updateThemeButtons();
+    }
+
+    // Mobile Menu Toggle
+    document.getElementById("mobile-menu-button").addEventListener("click", () => {
+      const menu = document.getElementById("mobile-menu");
+      menu.classList.toggle("hidden");
+    });
+
+    // Event Listeners
+    document.getElementById("themeToggle")?.addEventListener("click", toggleTheme);
+    document.getElementById("mobileThemeToggle")?.addEventListener("click", toggleTheme);
+
+    // Intersection Observer for animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    // Initialize animations on load
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.querySelectorAll('.animate-fade-in, .animate-slide-up, .animate-bounce-in').forEach(el => {
+          observer.observe(el);
+        });
+      }, 100);
+    });
+
+    // Add parallax effect to background elements
+    window.addEventListener('scroll', () => {
+      const scrolled = window.pageYOffset;
+      const parallaxElements = document.querySelectorAll('.animate-float');
+      
+      parallaxElements.forEach((element, index) => {
+        const speed = 0.5 + (index * 0.1);
+        element.style.transform = `translateY(${scrolled * speed}px)`;
+      });
+    });
+  </script>
+</body>
+</html>

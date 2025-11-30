@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CryptoVerse - Compare Prices</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = { 
+      darkMode: 'class',
+      theme: {
+        extend: {
+          animation: {
+            'fade-in': 'fadeIn 0.6s ease-out forwards',
+            'slide-up': 'slideUp 0.5s ease-out forwards',
+            'bounce-in': 'bounceIn 0.8s ease-out forwards',
+            'gradient': 'gradient 8s ease infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'shimmer': 'shimmer 2s linear infinite',
+            'count-up': 'countUp 1s ease-out forwards'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.3); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes gradient {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    @keyframes countUp {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .glass {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .dark .glass {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .hover-lift {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-lift:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .dark .hover-lift:hover {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .notification {
+      animation: slideUp 0.5s ease-out, fadeIn 0.5s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-gray-800 dark:to-black text-gray-900 dark:text-white min-h-screen transition-all duration-500" id="body">
+
+  <!-- Animated Background Elements -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float"></div>
+    <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" style="animation-delay: 2s;"></div>
+    <div class="absolute top-40 left-40 w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" style="animation-delay: 4s;"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="glass sticky top-0 z-50 border-b border-white/20 dark:border-gray-700/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center py-4">
+      <div class="flex items-center space-x-2 animate-bounce-in">
+        <div class="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl flex items-center justify-center">
+          <i class="fas fa-rocket text-white text-lg"></i>
+        </div>
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-500 to-blue-500 bg-clip-text text-transparent">
+          CryptoVerse
+        </h1>
+      </div>
+      
+      <div class="md:hidden">
+        <button id="mobile-menu-button" class="text-gray-700 dark:text-white focus:outline-none text-xl hover:text-cyan-500 transition-colors duration-200">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+      
+      <div id="navbar-links" class="hidden md:flex space-x-8">
+        <a href="home.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Home</a>
+        <a href="market.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Markets</a>
+        <a href="new_crypto.html" class="text-cyan-500 font-semibold relative">
+          Compare Price
+          <div class="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-cyan-500 to-blue-500"></div>
+        </a>
+        <a href="portfolio.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Portfolio</a>
+        <a href="learn_more.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Learn More</a>
+        <a href="features.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Features</a>
+        <a href="contact.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Contact us</a>
+      </div>
+      
+      <button id="themeToggle" class="hidden md:flex items-center space-x-2 glass hover:bg-white/20 dark:hover:bg-black/20 px-4 py-2 rounded-full transition-all duration-300 hover:scale-105">
+        <i id="theme-icon" class="fas fa-moon"></i>
+        <span id="theme-text">Dark</span>
+      </button>
+    </div>
+
+    <!-- Mobile menu dropdown -->
+    <div id="mobile-menu" class="md:hidden hidden px-4 pb-4 space-y-3 animate-slide-up">
+      <a href="home.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Home</a>
+      <a href="market.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Markets</a>
+      <a href="new_crypto.html" class="block text-cyan-500 font-semibold py-2">Compare Price</a>
+      <a href="portfolio.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Portfolio</a>
+      <a href="contact.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Contact us</a>
+      <button id="mobileThemeToggle" class="w-full text-left mt-3 glass hover:bg-white/20 dark:hover:bg-black/20 px-4 py-2 rounded-full transition-all duration-300 flex items-center space-x-2">
+        <i id="mobile-theme-icon" class="fas fa-moon"></i>
+        <span id="mobile-theme-text">Dark Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="px-4 py-8 text-center animate-fade-in">
+    <h2 class="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-emerald-600 via-blue-600 to-purple-600 bg-clip-text text-transparent animate-pulse-slow">
+      Live Crypto Price Comparison
+    </h2>
+    <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+      Compare cryptocurrency prices across multiple exchanges in real-time to find the best buying and selling opportunities.
+    </p>
+  </section>
+
+  <!-- Price Comparison Form -->
+  <section class="px-4 py-6 max-w-4xl mx-auto animate-slide-up" style="animation-delay: 0.2s;">
+    <div class="glass rounded-3xl p-8 hover-lift">
+      <h3 class="text-2xl font-bold mb-6 flex items-center space-x-2 text-gray-900 dark:text-white">
+        <i class="fas fa-search text-cyan-500"></i>
+        <span>Search Crypto Prices</span>
+      </h3>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="relative">
+          <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Cryptocurrency Symbol</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-coins text-gray-400"></i>
+            </div>
+            <input type="text" id="symbolInput" placeholder="e.g., BTC, ETH, SOL" 
+                   class="w-full pl-10 pr-4 py-3 rounded-xl glass focus:ring-2 focus:ring-cyan-500 focus:outline-none transition-all duration-300 uppercase"
+                   style="text-transform: uppercase;" />
+          </div>
+        </div>
+        
+        <div class="relative">
+          <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Investment Amount</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <span class="text-gray-400">₹</span>
+            </div>
+            <select id="investmentSelect" class="w-full pl-10 pr-4 py-3 rounded-xl glass focus:ring-2 focus:ring-cyan-500 focus:outline-none transition-all duration-300 appearance-none">
+              <option value="100">100</option>
+              <option value="1000">1,000</option>
+              <option value="10000" selected>10,000</option>
+              <option value="100000">1 Lakh</option>
+              <option value="1000000">10 Lakh</option>
+              <option value="10000000">1 Crore</option>
+              <option value="100000000">10 Crore</option>
+            </select>
+            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+              <i class="fas fa-chevron-down text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex items-end">
+          <button onclick="fetchAllPrices()" 
+                  class="w-full bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-600 hover:to-cyan-700 text-white py-3 rounded-xl transition-all duration-300 hover:scale-105 hover-lift flex items-center justify-center space-x-2 font-semibold">
+            <i id="search-icon" class="fas fa-search"></i>
+            <span>Compare Prices</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results Section -->
+  <section class="px-4 py-6 max-w-7xl mx-auto animate-slide-up" style="animation-delay: 0.4s;">
+    <div id="results-container" class="hidden">
+      <!-- Quick Stats -->
+      <div id="quick-stats" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Stats will be populated here -->
+      </div>
+
+      <!-- Suggestion Card -->
+      <div id="suggestion-card" class="glass rounded-3xl p-6 mb-8 hover-lift">
+        <h3 class="text-xl font-bold mb-4 flex items-center space-x-2 text-gray-900 dark:text-white">
+          <i class="fas fa-lightbulb text-yellow-500"></i>
+          <span>Trading Recommendation</span>
+        </h3>
+        <div id="suggestion" class="text-lg"></div>
+      </div>
+
+      <!-- Mobile Cards View -->
+      <div id="mobile-results" class="md:hidden space-y-6 mb-8">
+        <!-- Cards will be populated here -->
+      </div>
+
+      <!-- Desktop Table View -->
+      <div class="hidden md:block mb-8">
+        <div class="glass rounded-3xl overflow-hidden hover-lift">
+          <div class="p-6 border-b border-white/10 dark:border-gray-700/30">
+            <h3 class="text-xl font-bold flex items-center space-x-2">
+              <i class="fas fa-exchange-alt text-purple-500"></i>
+              <span>Exchange Price Comparison</span>
+            </h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full table-auto">
+              <thead>
+                <tr class="bg-white/10 dark:bg-black/20 text-left text-sm font-semibold">
+                  <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Exchange</th>
+                  <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Price (INR)</th>
+                  <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Price Gap</th>
+                  <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Coins for Investment</th>
+                  <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Potential Value</th>
+                  <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Strategy</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTable">
+                <!-- Results will be populated here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Price Chart -->
+      <div class="glass rounded-3xl p-6 hover-lift">
+        <h3 class="text-xl font-bold mb-6 flex items-center space-x-2 text-gray-900 dark:text-white">
+          <i class="fas fa-chart-bar text-indigo-500"></i>
+          <span>Price Comparison Chart</span>
+        </h3>
+        <div class="relative h-96">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="glass rounded-3xl p-12 text-center hover-lift">
+      <div class="flex flex-col items-center space-y-6">
+        <div class="w-24 h-24 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full flex items-center justify-center">
+          <i class="fas fa-search text-white text-3xl"></i>
+        </div>
+        <div>
+          <h3 class="text-2xl font-bold mb-2">Compare Crypto Prices</h3>
+          <p class="text-gray-600 dark:text-gray-400 max-w-md">
+            Enter a cryptocurrency symbol above to compare prices across multiple exchanges and find the best trading opportunities.
+          </p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <span class="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-full text-sm font-medium">
+            BTC
+          </span>
+          <span class="px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-full text-sm font-medium">
+            ETH
+          </span>
+          <span class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-full text-sm font-medium">
+            SOL
+          </span>
+          <span class="px-4 py-2 bg-gradient-to-r from-yellow-500 to-orange-600 text-white rounded-full text-sm font-medium">
+            XRP
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden justify-center items-center z-40">
+    <div class="glass rounded-3xl p-8 text-center">
+      <div class="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-lg font-medium">Fetching live prices from exchanges...</p>
+    </div>
+  </div>
+
+  <!-- Notification Container -->
+  <div id="notifications" class="fixed top-20 right-4 space-y-4 z-50"></div>
+
+  <!-- Footer -->
+  <footer class="text-center text-gray-500 dark:text-gray-400 py-8 border-t border-white/20 dark:border-gray-700/50 mt-12">
+    <div class="flex justify-center items-center space-x-2 mb-2">
+      <i class="fas fa-chart-line text-emerald-500 animate-pulse"></i>
+      <span>Find the best crypto deals across exchanges</span>
+    </div>
+    <p>© 2025 CryptoVerse. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    let isDark = false;
+    let refreshInterval = null;
+    let priceChart = null;
+
+    // Check for saved theme preference
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+      isDark = true;
+    }
+    updateThemeButtons();
+
+    async function fetchAllPrices() {
+      const symbol = document.getElementById('symbolInput').value.trim().toUpperCase();
+      const investmentAmount = parseFloat(document.getElementById('investmentSelect').value);
+      
+      if (!symbol) {
+        showNotification("Please enter a valid cryptocurrency symbol", "error");
+        return;
+      }
+
+      showLoadingOverlay();
+      const searchIcon = document.getElementById('search-icon');
+      searchIcon.className = 'fas fa-spinner fa-spin';
+
+      try {
+        clearInterval(refreshInterval);
+        refreshInterval = setInterval(() => fetchAllPrices(), 30000);
+
+        const [coindcx, binance, wazirx, kucoin, bitbns, delta] = await Promise.all([
+          getCoinDCXPrice(symbol),
+          getBinancePrice(symbol),
+          getWazirxPrice(symbol),
+          getKucoinPrice(symbol),
+          getBitbnsPrice(symbol),
+          getDeltaPrice(symbol)
+        ]);
+
+        const platforms = [
+          { name: "CoinDCX", ...coindcx, icon: "fa-coins", color: "from-blue-500 to-indigo-600" },
+          { name: "Binance", ...binance, icon: "fa-chart-line", color: "from-yellow-500 to-orange-600" },
+          { name: "WazirX", ...wazirx, icon: "fa-bolt", color: "from-purple-500 to-pink-600" },
+          { name: "KuCoin", ...kucoin, icon: "fa-cube", color: "from-green-500 to-emerald-600" },
+          { name: "Bitbns", ...bitbns, icon: "fa-diamond", color: "from-red-500 to-pink-600" },
+          { name: "KuCoin", ...delta, icon: "fa-delta", color: "from-cyan-500 to-blue-600" }
+        ];
+
+        const valid = platforms.filter(p => p.value !== null);
+        
+        if (valid.length < 2) {
+          hideLoadingOverlay();
+          searchIcon.className = 'fas fa-search';
+          showNotification(`Cryptocurrency "${symbol}" not found on enough exchanges`, "error");
+          return;
+        }
+
+        renderResults(valid, symbol, investmentAmount);
+        showNotification(`Price comparison updated for ${symbol}`, "success");
+        
+      } catch (error) {
+        showNotification("Error fetching prices. Please try again.", "error");
+      } finally {
+        hideLoadingOverlay();
+        searchIcon.className = 'fas fa-search';
+      }
+    }
+
+    function renderResults(platforms, symbol, investmentAmount) {
+      const resultsContainer = document.getElementById('results-container');
+      const emptyState = document.getElementById('empty-state');
+      const quickStats = document.getElementById('quick-stats');
+      const suggestion = document.getElementById('suggestion');
+      const resultsTable = document.getElementById('resultsTable');
+      const mobileResults = document.getElementById('mobile-results');
+
+      resultsContainer.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      const minPrice = Math.min(...platforms.map(p => p.value));
+      const maxPrice = Math.max(...platforms.map(p => p.value));
+      const avgPrice = platforms.reduce((sum, p) => sum + p.value, 0) / platforms.length;
+      const bestBuy = platforms.find(p => p.value === minPrice);
+      const bestSell = platforms.find(p => p.value === maxPrice);
+      const profitMargin = ((maxPrice - minPrice) / minPrice) * 100;
+
+      // Render Quick Stats
+      const statsData = [
+        {
+          title: "Lowest Price",
+          value: `₹${minPrice.toLocaleString('en-IN')}`,
+          subtitle: bestBuy.name,
+          icon: "fa-arrow-down",
+          color: "from-green-500 to-emerald-600"
+        },
+        {
+          title: "Highest Price", 
+          value: `₹${maxPrice.toLocaleString('en-IN')}`,
+          subtitle: bestSell.name,
+          icon: "fa-arrow-up",
+          color: "from-red-500 to-pink-600"
+        },
+        {
+          title: "Profit Margin",
+          value: `${profitMargin.toFixed(2)}%`,
+          subtitle: "Arbitrage Opportunity",
+          icon: "fa-percentage",
+          color: "from-purple-500 to-indigo-600"
+        }
+      ];
+
+      quickStats.innerHTML = "";
+      statsData.forEach((stat, index) => {
+        const card = document.createElement("div");
+        card.className = "glass rounded-2xl p-6 hover-lift animate-bounce-in";
+        card.style.animationDelay = `${index * 0.1}s`;
+        
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-12 h-12 bg-gradient-to-r ${stat.color} rounded-xl flex items-center justify-center">
+              <i class="fas ${stat.icon} text-white text-lg"></i>
+            </div>
+            <div class="text-right">
+              <p class="text-2xl font-bold animate-count-up">${stat.value}</p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">${stat.title}</p>
+              <p class="text-xs text-gray-400">${stat.subtitle}</p>
+            </div>
+          </div>
+        `;
+        quickStats.appendChild(card);
+      });
+
+      // Render Suggestion
+      suggestion.innerHTML = `
+        <div class="flex items-center space-x-4 mb-4">
+          <div class="flex items-center space-x-2 px-4 py-2 bg-green-500/20 text-green-400 rounded-full">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="font-semibold">BUY: ${bestBuy.name}</span>
+          </div>
+          <div class="flex items-center space-x-2 px-4 py-2 bg-red-500/20 text-red-400 rounded-full">
+            <i class="fas fa-tag"></i>
+            <span class="font-semibold">SELL: ${bestSell.name}</span>
+          </div>
+        </div>
+        <p class="text-gray-600 dark:text-gray-300">
+          Maximum potential profit margin: <span class="text-cyan-400 font-bold">${profitMargin.toFixed(2)}%</span>
+          by buying ${symbol} from ${bestBuy.name} and selling on ${bestSell.name}.
+        </p>
+      `;
+
+      // Render Desktop Table
+      resultsTable.innerHTML = "";
+      platforms.forEach((platform, index) => {
+        const gap = ((platform.value - minPrice) / minPrice) * 100;
+        const coins = investmentAmount / platform.value;
+        const valueAtMax = coins * maxPrice;
+        const potentialProfit = valueAtMax - investmentAmount;
+        
+        let strategy = "HOLD";
+        let strategyColor = "text-gray-500";
+        let strategyBg = "bg-gray-500/20";
+        
+        if (platform.name === bestBuy.name) {
+          strategy = "BUY";
+          strategyColor = "text-green-400";
+          strategyBg = "bg-green-500/20";
+        } else if (platform.name === bestSell.name) {
+          strategy = "SELL";
+          strategyColor = "text-red-400";
+          strategyBg = "bg-red-500/20";
+        }
+
+        const card = document.createElement("div");
+        card.className = "glass rounded-2xl p-6 hover-lift animate-fade-in";
+        card.style.animationDelay = `${index * 0.1}s`;
+        
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 bg-gradient-to-r ${platform.color} rounded-full flex items-center justify-center">
+                <i class="fas ${platform.icon} text-white text-lg"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-lg">${platform.name}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Exchange</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="font-bold text-xl">${platform.text}</p>
+              <p class="${gap === 0 ? 'text-green-500' : 'text-yellow-500'} font-semibold text-sm">
+                ${gap.toFixed(2)}% gap
+              </p>
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Coins for ₹${investmentAmount.toLocaleString()}</p>
+              <p class="font-semibold">${coins.toFixed(6)}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Potential Value</p>
+              <p class="font-semibold">₹${valueAtMax.toLocaleString('en-IN')}</p>
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center">
+            <div class="bg-white/10 dark:bg-black/20 rounded-xl px-3 py-2">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Profit: </span>
+              <span class="${potentialProfit >= 0 ? 'text-green-500' : 'text-red-500'} font-bold">
+                ${potentialProfit >= 0 ? '+' : ''}₹${potentialProfit.toFixed(2)}
+              </span>
+            </div>
+            <span class="px-3 py-1 ${strategyBg} ${strategyColor} rounded-full text-sm font-semibold">
+              ${strategy}
+            </span>
+          </div>
+        `;
+        mobileResults.appendChild(card);
+      });
+
+      // Render Chart
+      renderChart(platforms, symbol);
+    }
+
+    function renderChart(platforms, symbol) {
+      const ctx = document.getElementById('priceChart').getContext('2d');
+      if (priceChart) priceChart.destroy();
+
+      const chartData = {
+        labels: platforms.map(p => p.name),
+        datasets: [{
+          label: `${symbol} Price (INR)`,
+          data: platforms.map(p => p.value),
+          backgroundColor: [
+            'rgba(59, 130, 246, 0.8)',
+            'rgba(245, 158, 11, 0.8)', 
+            'rgba(168, 85, 247, 0.8)',
+            'rgba(34, 197, 94, 0.8)',
+            'rgba(239, 68, 68, 0.8)',
+            'rgba(6, 182, 212, 0.8)'
+          ],
+          borderColor: [
+            'rgb(59, 130, 246)',
+            'rgb(245, 158, 11)',
+            'rgb(168, 85, 247)', 
+            'rgb(34, 197, 94)',
+            'rgb(239, 68, 68)',
+            'rgb(6, 182, 212)'
+          ],
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false,
+        }]
+      };
+
+      priceChart = new Chart(ctx, {
+        type: 'bar',
+        data: chartData,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              labels: {
+                color: isDark ? '#c9d1d9' : '#374151',
+                font: {
+                  size: 14,
+                  weight: 'bold'
+                }
+              }
+            },
+            tooltip: {
+              backgroundColor: isDark ? 'rgba(0, 0, 0, 0.8)' : 'rgba(255, 255, 255, 0.9)',
+              titleColor: isDark ? '#58a6ff' : '#1f2937',
+              bodyColor: isDark ? '#c9d1d9' : '#374151',
+              borderColor: '#58a6ff',
+              borderWidth: 1,
+              cornerRadius: 12,
+              callbacks: {
+                label: function(context) {
+                  return `Price: ₹${context.parsed.y.toLocaleString('en-IN')}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                color: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+              },
+              ticks: {
+                color: isDark ? '#8b949e' : '#6b7280',
+                font: {
+                  weight: 'bold'
+                }
+              }
+            },
+            y: {
+              beginAtZero: false,
+              grid: {
+                color: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+              },
+              ticks: {
+                color: isDark ? '#8b949e' : '#6b7280',
+                callback: function(value) {
+                  return '₹' + value.toLocaleString('en-IN');
+                }
+              }
+            }
+          },
+          animation: {
+            duration: 1000,
+            easing: 'easeOutQuart'
+          }
+        }
+      });
+    }
+
+    // API Functions
+    async function getUSDTINR() {
+      try {
+        const res = await fetch("https://api.wazirx.com/api/v2/tickers/usdtinr");
+        const data = await res.json();
+        return parseFloat(data.ticker.last);
+      } catch {
+        return 86;
+      }
+    }
+
+    async function getPriceFromUSDT(url, path) {
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const price = path(data);
+        if (!price) throw new Error("Invalid");
+        const usdtRate = await getUSDTINR();
+        const inr = parseFloat(price) * usdtRate;
+        return { text: `₹${inr.toFixed(2)}`, value: inr };
+      } catch {
+        return { text: "Error", value: null };
+      }
+    }
+
+    async function getCoinDCXPrice(symbol) {
+      try {
+        const res = await fetch("https://api.coindcx.com/exchange/ticker");
+        const data = await res.json();
+        const inr = data.find(i => i.market === symbol + "INR");
+        if (inr) return { text: `₹${parseFloat(inr.last_price).toFixed(2)}`, value: parseFloat(inr.last_price) };
+        const usdt = data.find(i => i.market === symbol + "USDT");
+        if (usdt) return getPriceFromUSDT('', () => usdt.last_price);
+        return { text: "Not found", value: null };
+      } catch {
+        return { text: "Error", value: null };
+      }
+    }
+
+    async function getBinancePrice(symbol) {
+      return getPriceFromUSDT(`https://api.binance.com/api/v3/ticker/price?symbol=${symbol}USDT`, data => data.price);
+    }
+
+    async function getWazirxPrice(symbol) {
+      try {
+        const res = await fetch("https://api.wazirx.com/api/v2/tickers");
+        const data = await res.json();
+        const inr = data[symbol.toLowerCase() + "inr"];
+        const usdt = data[symbol.toLowerCase() + "usdt"];
+        if (inr) return { text: `₹${parseFloat(inr.last).toFixed(2)}`, value: parseFloat(inr.last) };
+        if (usdt) return getPriceFromUSDT('', () => usdt.last);
+        return { text: "Not found", value: null };
+      } catch {
+        return { text: "Error", value: null };
+      }
+    }
+
+    async function getKucoinPrice(symbol) {
+      return getPriceFromUSDT(`https://api.kucoin.com/api/v1/market/orderbook/level1?symbol=${symbol}-USDT`, d => d.data?.price);
+    }
+
+    async function getBitbnsPrice(symbol) {
+      try {
+        const res = await fetch("https://api.bitbns.com/api/trade/v1/tickerWithVolume/");
+        const data = await res.json();
+        const coin = data[symbol.toUpperCase()];
+        if (coin && coin.max_price)
+          return { text: `₹${parseFloat(coin.max_price).toFixed(2)}`, value: parseFloat(coin.max_price) };
+        return { text: "Not found", value: null };
+      } catch {
+        return { text: "Error", value: null };
+      }
+    }
+
+    async function getDeltaPrice(symbol) {
+      return getPriceFromUSDT(`https://api.delta.exchange/v2/tickers/${symbol.toLowerCase()}usdt`, d => d.mark_price || d?.result?.mark_price);
+    }
+
+    // Utility Functions
+    function showLoadingOverlay() {
+      const overlay = document.getElementById("loadingOverlay");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+
+    function hideLoadingOverlay() {
+      const overlay = document.getElementById("loadingOverlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    function showNotification(message, type = 'info') {
+      const notifications = document.getElementById("notifications");
+      const notification = document.createElement("div");
+      
+      const colors = {
+        success: "from-green-500 to-emerald-600",
+        error: "from-red-500 to-pink-600",
+        warning: "from-yellow-500 to-orange-500",
+        info: "from-blue-500 to-indigo-600"
+      };
+      
+      const icons = {
+        success: "fa-check-circle",
+        error: "fa-exclamation-circle",
+        warning: "fa-exclamation-triangle",
+        info: "fa-info-circle"
+      };
+      
+      notification.className = `glass rounded-xl p-4 max-w-sm notification hover-lift`;
+      notification.innerHTML = `
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 bg-gradient-to-r ${colors[type]} rounded-full flex items-center justify-center">
+            <i class="fas ${icons[type]} text-white text-sm"></i>
+          </div>
+          <div class="flex-1">
+            <p class="text-sm font-medium">${message}</p>
+          </div>
+          <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      `;
+      
+      notifications.appendChild(notification);
+      
+      // Auto remove after 5 seconds
+      setTimeout(() => {
+        if (notification.parentElement) {
+          notification.style.opacity = '0';
+          notification.style.transform = 'translateX(100%)';
+          setTimeout(() => notification.remove(), 300);
+        }
+      }, 5000);
+    }
+
+    // Theme Toggle Functions
+    function updateThemeButtons() {
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+      const mobileThemeIcon = document.getElementById('mobile-theme-icon');
+      const mobileThemeText = document.getElementById('mobile-theme-text');
+      
+      if (isDark) {
+        themeIcon.className = 'fas fa-sun';
+        themeText.textContent = 'Light';
+        mobileThemeIcon.className = 'fas fa-sun';
+        mobileThemeText.textContent = 'Light Mode';
+      } else {
+        themeIcon.className = 'fas fa-moon';
+        themeText.textContent = 'Dark';
+        mobileThemeIcon.className = 'fas fa-moon';
+        mobileThemeText.textContent = 'Dark Mode';
+      }
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      }
+      updateThemeButtons();
+      
+      // Update chart colors if chart exists
+      if (priceChart) {
+        priceChart.options.plugins.legend.labels.color = isDark ? '#c9d1d9' : '#374151';
+        priceChart.options.scales.x.grid.color = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+        priceChart.options.scales.y.grid.color = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+        priceChart.options.scales.x.ticks.color = isDark ? '#8b949e' : '#6b7280';
+        priceChart.options.scales.y.ticks.color = isDark ? '#8b949e' : '#6b7280';
+        priceChart.update();
+      }
+    }
+
+    // Event Listeners
+    document.getElementById("mobile-menu-button").addEventListener("click", () => {
+      const menu = document.getElementById("mobile-menu");
+      menu.classList.toggle("hidden");
+    });
+
+    document.getElementById("themeToggle")?.addEventListener("click", toggleTheme);
+    document.getElementById("mobileThemeToggle")?.addEventListener("click", toggleTheme);
+
+    // Form submission with Enter key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const activeElement = document.activeElement;
+        if (activeElement.id === 'symbolInput') {
+          fetchAllPrices();
+        }
+      }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        switch(e.key) {
+          case 's':
+            e.preventDefault();
+            document.getElementById('symbolInput').focus();
+            break;
+          case 'r':
+            e.preventDefault();
+            if (document.getElementById('symbolInput').value.trim()) {
+              fetchAllPrices();
+            }
+            break;
+        }
+      }
+    });
+
+    // Input validation and formatting
+    document.getElementById('symbolInput').addEventListener('input', (e) => {
+      e.target.value = e.target.value.toUpperCase();
+    });
+
+    // Quick symbol buttons
+    function searchSymbol(symbol) {
+      document.getElementById('symbolInput').value = symbol;
+      fetchAllPrices();
+    }
+
+    // Add click handlers to quick symbol buttons
+    document.addEventListener('click', (e) => {
+      if (e.target.matches('.quick-symbol')) {
+        const symbol = e.target.textContent;
+        searchSymbol(symbol);
+      }
+    });
+
+    // Auto-refresh prices every 30 seconds when actively comparing
+    let autoRefreshEnabled = false;
+    function toggleAutoRefresh() {
+      autoRefreshEnabled = !autoRefreshEnabled;
+      if (autoRefreshEnabled && document.getElementById('symbolInput').value.trim()) {
+        showNotification("Auto-refresh enabled (30s intervals)", "info");
+        refreshInterval = setInterval(() => {
+          if (document.getElementById('symbolInput').value.trim()) {
+            fetchAllPrices();
+          }
+        }, 30000);
+      } else {
+        clearInterval(refreshInterval);
+        if (!autoRefreshEnabled) {
+          showNotification("Auto-refresh disabled", "info");
+        }
+      }
+    }
+
+    // Intersection Observer for animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    // Initialize
+    window.addEventListener('load', () => {
+      // Observe elements for scroll animations
+      setTimeout(() => {
+        document.querySelectorAll('.animate-fade-in, .animate-slide-up, .animate-bounce-in').forEach(el => {
+          observer.observe(el);
+        });
+      }, 100);
+      
+      // Add helpful tooltips
+      document.getElementById('symbolInput').setAttribute('title', 'Enter crypto symbol (Ctrl+S to focus, Enter to search)');
+    });
+
+    // Error handling for network issues
+    window.addEventListener('online', () => {
+      showNotification('Connection restored', 'success');
+    });
+
+    window.addEventListener('offline', () => {
+      showNotification('You are offline - price data may not be current', 'warning');
+    });
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+      clearInterval(refreshInterval);
+      if (priceChart) priceChart.destroy();
+    });
+  </script>
+</body>
+</html>

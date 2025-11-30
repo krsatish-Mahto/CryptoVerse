@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CryptoVerse - My Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = { 
+      darkMode: 'class',
+      theme: {
+        extend: {
+          animation: {
+            'fade-in': 'fadeIn 0.6s ease-out forwards',
+            'slide-up': 'slideUp 0.5s ease-out forwards',
+            'bounce-in': 'bounceIn 0.8s ease-out forwards',
+            'gradient': 'gradient 8s ease infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'shimmer': 'shimmer 2s linear infinite',
+            'count-up': 'countUp 1s ease-out forwards'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.3); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes gradient {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    @keyframes countUp {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .glass {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .dark .glass {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .hover-lift {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-lift:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .dark .hover-lift:hover {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .notification {
+      animation: slideUp 0.5s ease-out, fadeIn 0.5s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-gray-800 dark:to-black text-gray-900 dark:text-white min-h-screen transition-all duration-500" id="body">
+
+  <!-- Animated Background Elements -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float"></div>
+    <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" style="animation-delay: 2s;"></div>
+    <div class="absolute top-40 left-40 w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" style="animation-delay: 4s;"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="glass sticky top-0 z-50 border-b border-white/20 dark:border-gray-700/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center py-4">
+      <div class="flex items-center space-x-2 animate-bounce-in">
+        <div class="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl flex items-center justify-center">
+          <i class="fas fa-rocket text-white text-lg"></i>
+        </div>
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-500 to-blue-500 bg-clip-text text-transparent">
+          CryptoVerse
+        </h1>
+      </div>
+      
+      <div class="md:hidden">
+        <button id="mobile-menu-button" class="text-gray-700 dark:text-white focus:outline-none text-xl hover:text-cyan-500 transition-colors duration-200">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+      
+      <div id="navbar-links" class="hidden md:flex space-x-8">
+        <a href="home.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Home</a>
+        <a href="market.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Markets</a>
+        <a href="new_crypto.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Compare Price</a>
+        <a href="portfolio.html" class="text-cyan-500 font-semibold relative">
+          Portfolio
+        <a href="learn_more.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Learn More</a>
+        <a href="features.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Features</a>
+          <div class="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-cyan-500 to-blue-500"></div>
+        </a>
+        <a href="contact.html" class="hover:text-cyan-500 transition-all duration-300 hover:scale-105">Contact us</a>
+      </div>
+      
+      <button id="themeToggle" class="hidden md:flex items-center space-x-2 glass hover:bg-white/20 dark:hover:bg-black/20 px-4 py-2 rounded-full transition-all duration-300 hover:scale-105">
+        <i id="theme-icon" class="fas fa-moon"></i>
+        <span id="theme-text">Dark</span>
+      </button>
+    </div>
+
+    <!-- Mobile menu dropdown -->
+    <div id="mobile-menu" class="md:hidden hidden px-4 pb-4 space-y-3 animate-slide-up">
+      <a href="home.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Home</a>
+      <a href="market.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Markets</a>
+      <a href="new_crypto.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Compare Price</a>
+      <a href="portfolio.html" class="block text-cyan-500 font-semibold py-2">Portfolio</a>
+      <a href="contact.html" class="block hover:text-cyan-500 transition-colors duration-200 py-2">Contact us</a>
+      <button id="mobileThemeToggle" class="w-full text-left mt-3 glass hover:bg-white/20 dark:hover:bg-black/20 px-4 py-2 rounded-full transition-all duration-300 flex items-center space-x-2">
+        <i id="mobile-theme-icon" class="fas fa-moon"></i>
+        <span id="mobile-theme-text">Dark Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="px-4 py-8 text-center animate-fade-in">
+    <h2 class="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-emerald-600 via-blue-600 to-purple-600 bg-clip-text text-transparent animate-pulse-slow">
+      My Crypto Portfolio
+    </h2>
+    <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+      Track your cryptocurrency investments, monitor profits & losses, and set intelligent price alerts.
+    </p>
+  </section>
+
+  <!-- Portfolio Stats -->
+  <section class="px-4 py-6 max-w-7xl mx-auto animate-slide-up" style="animation-delay: 0.2s;">
+    <div id="statsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <!-- Stats cards will be populated here -->
+    </div>
+  </section>
+
+  <!-- Add Coin Form -->
+  <section class="px-4 py-6 max-w-4xl mx-auto animate-slide-up" style="animation-delay: 0.4s;">
+    <div class="glass rounded-3xl p-8 hover-lift">
+      <h3 class="text-2xl font-bold mb-6 flex items-center space-x-2 text-gray-900 dark:text-white">
+        <i class="fas fa-plus-circle text-cyan-500"></i>
+        <span>Add New Investment</span>
+      </h3>
+      
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="relative">
+          <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Cryptocurrency Symbol</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-coins text-gray-400"></i>
+            </div>
+            <input type="text" id="coinSymbol" placeholder="e.g., BTC, ETH" 
+                   class="w-full pl-10 pr-4 py-3 rounded-xl glass focus:ring-2 focus:ring-cyan-500 focus:outline-none transition-all duration-300 uppercase"
+                   style="text-transform: uppercase;" />
+          </div>
+        </div>
+        
+        <div class="relative">
+          <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Quantity</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-hashtag text-gray-400"></i>
+            </div>
+            <input type="number" id="quantity" placeholder="0.00" step="any"
+                   class="w-full pl-10 pr-4 py-3 rounded-xl glass focus:ring-2 focus:ring-cyan-500 focus:outline-none transition-all duration-300" />
+          </div>
+        </div>
+        
+        <div class="relative">
+          <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Buy Price (INR)</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <span class="text-gray-400">₹</span>
+            </div>
+            <input type="number" id="buyPrice" placeholder="0.00" step="any"
+                   class="w-full pl-10 pr-4 py-3 rounded-xl glass focus:ring-2 focus:ring-cyan-500 focus:outline-none transition-all duration-300" />
+          </div>
+        </div>
+        
+        <div class="flex items-end">
+          <button onclick="addCoin()" 
+                  class="w-full bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-600 hover:to-cyan-700 text-white py-3 rounded-xl transition-all duration-300 hover:scale-105 hover-lift flex items-center justify-center space-x-2 font-semibold">
+            <i class="fas fa-plus"></i>
+            <span>Add Coin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portfolio Holdings -->
+  <section class="px-4 pb-12 max-w-7xl mx-auto animate-slide-up" style="animation-delay: 0.6s;">
+    <!-- Mobile Cards View -->
+    <div id="mobile-portfolio" class="md:hidden space-y-6">
+      <!-- Cards will be populated here -->
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="hidden md:block">
+      <div class="glass rounded-3xl overflow-hidden hover-lift">
+        <div class="p-6 border-b border-white/10 dark:border-gray-700/30">
+          <h3 class="text-xl font-bold flex items-center space-x-2">
+            <i class="fas fa-wallet text-cyan-500"></i>
+            <span>Portfolio Holdings</span>
+          </h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full table-auto">
+            <thead>
+              <tr class="bg-white/10 dark:bg-black/20 text-left text-sm font-semibold">
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Cryptocurrency</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Quantity</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Buy Price</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Current Price</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Current Value</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">P/L</th>
+                <th class="px-6 py-4 text-gray-700 dark:text-gray-300">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="portfolioTable">
+              <tr class="shimmer-effect">
+                <td class="px-6 py-8 text-center" colspan="7">
+                  <div class="flex flex-col items-center space-y-4">
+                    <div class="flex space-x-2">
+                      <div class="w-6 h-6 bg-emerald-500 rounded-full animate-bounce"></div>
+                      <div class="w-6 h-6 bg-cyan-500 rounded-full animate-bounce" style="animation-delay: 0.1s;"></div>
+                      <div class="w-6 h-6 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400">Add your first cryptocurrency investment to get started!</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portfolio Management -->
+  <section class="px-4 py-6 max-w-4xl mx-auto animate-slide-up" style="animation-delay: 0.8s;">
+    <div class="glass rounded-3xl p-8 hover-lift">
+      <h3 class="text-xl font-bold mb-6 flex items-center space-x-2 text-gray-900 dark:text-white">
+        <i class="fas fa-cog text-purple-500"></i>
+        <span>Portfolio Management</span>
+      </h3>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Remove Investment</label>
+          <div class="flex space-x-2">
+            <select id="removeSelect" class="flex-1 px-4 py-3 rounded-xl glass focus:ring-2 focus:ring-purple-500 focus:outline-none transition-all duration-300">
+              <option value="">Select coin to remove</option>
+            </select>
+            <button onclick="removeSelectedCoin()" 
+                    class="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white px-6 py-3 rounded-xl transition-all duration-300 hover:scale-105 flex items-center space-x-2">
+              <i class="fas fa-trash"></i>
+              <span>Remove</span>
+            </button>
+          </div>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Quick Actions</label>
+          <div class="flex space-x-2">
+            <button onclick="refreshPortfolio()" 
+                    class="flex-1 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white px-4 py-3 rounded-xl transition-all duration-300 hover:scale-105 flex items-center justify-center space-x-2">
+              <i id="refresh-icon" class="fas fa-sync-alt"></i>
+              <span>Refresh</span>
+            </button>
+            <button onclick="exportPortfolio()" 
+                    class="flex-1 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white px-4 py-3 rounded-xl transition-all duration-300 hover:scale-105 flex items-center justify-center space-x-2">
+              <i class="fas fa-download"></i>
+              <span>Export</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Alert Modal -->
+  <div id="alertModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden justify-center items-center z-50 p-4">
+    <div class="glass rounded-3xl shadow-2xl max-w-md w-full relative animate-bounce-in">
+      <div class="p-8">
+        <h3 class="text-2xl font-bold mb-6 flex items-center space-x-2 text-gray-900 dark:text-white">
+          <i class="fas fa-bell text-yellow-500"></i>
+          <span>Set Profit Alert</span>
+        </h3>
+        
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Alert Type</label>
+            <select id="alertType" class="w-full px-4 py-3 rounded-xl glass focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all duration-300">
+              <option value="inr">Fixed Amount (INR)</option>
+              <option value="percent">Percentage (%)</option>
+            </select>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Target Value</label>
+            <input type="number" id="alertValue" placeholder="Enter target value" step="any"
+                   class="w-full px-4 py-3 rounded-xl glass focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all duration-300" />
+          </div>
+          
+          <div class="flex space-x-3 pt-4">
+            <button onclick="closeAlertModal()" 
+                    class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-3 rounded-xl transition-all duration-300 hover:scale-105">
+              Cancel
+            </button>
+            <button onclick="saveAlert()" 
+                    class="flex-1 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white py-3 rounded-xl transition-all duration-300 hover:scale-105">
+              Set Alert
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden justify-center items-center z-40">
+    <div class="glass rounded-3xl p-8 text-center">
+      <div class="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-lg font-medium">Updating portfolio data...</p>
+    </div>
+  </div>
+
+  <!-- Notification Container -->
+  <div id="notifications" class="fixed top-20 right-4 space-y-4 z-50"></div>
+
+  <!-- Footer -->
+  <footer class="text-center text-gray-500 dark:text-gray-400 py-8 border-t border-white/20 dark:border-gray-700/50 mt-12">
+    <div class="flex justify-center items-center space-x-2 mb-2">
+      <i class="fas fa-chart-line text-emerald-500 animate-pulse"></i>
+      <span>Track your crypto journey with confidence</span>
+    </div>
+    <p>© 2025 CryptoVerse. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    let portfolio = JSON.parse(localStorage.getItem("portfolio")) || [];
+    let alerts = JSON.parse(localStorage.getItem("alerts")) || {};
+    let alerted = {};
+    let isDark = false;
+    let currentAlertIndex = null;
+
+    const idMap = {
+      btc: "bitcoin", eth: "ethereum", sol: "solana", xrp: "ripple",
+      ada: "cardano", doge: "dogecoin", dot: "polkadot", matic: "matic-network",
+      bnb: "binancecoin", link: "chainlink", avax: "avalanche-2", uni: "uniswap"
+    };
+
+    // Check for saved theme preference
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+      isDark = true;
+    }
+    updateThemeButtons();
+
+    async function fetchPrice(symbol) {
+      try {
+        const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${symbol}&vs_currencies=inr`);
+        const data = await res.json();
+        return data[symbol]?.inr || null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function fetchCoinImage(symbol) {
+      try {
+        const res = await fetch(`https://api.coingecko.com/api/v3/coins/${symbol}`);
+        const data = await res.json();
+        return data.image?.small || `https://cryptoicons.org/api/icon/${symbol.split('-')[0]}/200`;
+      } catch {
+        return `https://cryptoicons.org/api/icon/${symbol}/200`;
+      }
+    }
+
+    async function renderPortfolio() {
+      const tbody = document.getElementById("portfolioTable");
+      const mobilePortfolio = document.getElementById("mobile-portfolio");
+      const statsGrid = document.getElementById("statsGrid");
+      
+      tbody.innerHTML = "";
+      mobilePortfolio.innerHTML = "";
+
+      if (portfolio.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-6 py-12 text-center">
+              <div class="flex flex-col items-center space-y-4">
+                <i class="fas fa-wallet text-6xl text-gray-400"></i>
+                <p class="text-xl text-gray-600 dark:text-gray-400">Your portfolio is empty</p>
+                <p class="text-gray-500 dark:text-gray-500">Add your first cryptocurrency investment above to get started!</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        statsGrid.innerHTML = "";
+        updateRemoveSelect();
+        return;
+      }
+
+      let totalValue = 0, totalInvested = 0, totalProfit = 0;
+      const portfolioData = [];
+
+      for (let i = 0; i < portfolio.length; i++) {
+        const coin = portfolio[i];
+        const livePrice = await fetchPrice(coin.id);
+        if (!livePrice) continue;
+
+        const coinImage = await fetchCoinImage(coin.id);
+        const value = coin.qty * livePrice;
+        const invested = coin.qty * coin.buy;
+        const profit = value - invested;
+        const profitPercent = (profit / invested) * 100;
+
+        totalValue += value;
+        totalInvested += invested;
+        totalProfit += profit;
+
+        portfolioData.push({
+          ...coin,
+          livePrice,
+          coinImage,
+          value,
+          invested,
+          profit,
+          profitPercent
+        });
+
+        // Check for alerts
+        const key = `${coin.symbol}_${coin.buy}`;
+        const alert = alerts[key];
+        if (alert && !alerted[key]) {
+          let trigger = false;
+          if (alert.type === "inr" && profit >= alert.value) trigger = true;
+          if (alert.type === "percent" && profitPercent >= alert.value) trigger = true;
+
+          if (trigger) {
+            alerted[key] = true;
+            showNotification(`🎉 ${coin.symbol.toUpperCase()} hit target profit: ₹${profit.toFixed(2)}!`, 'success');
+          }
+        }
+      }
+
+      // Render desktop table
+      portfolioData.forEach((coin, index) => {
+        const row = document.createElement("tr");
+        row.className = "hover:bg-white/10 dark:hover:bg-black/20 transition-all duration-300 border-b border-white/10 dark:border-gray-700/30 animate-fade-in";
+        row.style.animationDelay = `${index * 0.1}s`;
+        
+        const profitColor = coin.profit >= 0 ? 'text-green-500' : 'text-red-500';
+        const profitIcon = coin.profit >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+        
+        row.innerHTML = `
+          <td class="px-6 py-4">
+            <div class="flex items-center space-x-3">
+              <img src="${coin.coinImage}" class="w-10 h-10 rounded-full hover:scale-110 transition-transform duration-300" onerror="this.src='https://cryptoicons.org/api/icon/${coin.symbol}/200'" />
+              <div>
+                <div class="font-semibold">${coin.symbol.toUpperCase()}</div>
+                <div class="text-sm text-gray-500 dark:text-gray-400">${coin.id}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 font-semibold">${coin.qty}</td>
+          <td class="px-6 py-4">₹${coin.buy.toLocaleString('en-IN')}</td>
+          <td class="px-6 py-4 font-semibold">₹${coin.livePrice.toLocaleString('en-IN')}</td>
+          <td class="px-6 py-4 font-bold text-lg">₹${coin.value.toLocaleString('en-IN')}</td>
+          <td class="px-6 py-4 ${profitColor} font-bold">
+            <div class="flex flex-col">
+              <div class="flex items-center space-x-1">
+                <i class="fas ${profitIcon} text-xs"></i>
+                <span>₹${Math.abs(coin.profit).toLocaleString('en-IN')}</span>
+              </div>
+              <div class="text-sm">${coin.profitPercent.toFixed(2)}%</div>
+            </div>
+          </td>
+          <td class="px-6 py-4">
+            <div class="flex space-x-2">
+              <button onclick="setProfitAlert(${index})" 
+                      class="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white px-3 py-2 rounded-full transition-all duration-300 hover:scale-105 flex items-center space-x-1">
+                <i class="fas fa-bell text-xs"></i>
+                <span class="hidden sm:inline">Alert</span>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      // Render mobile cards
+      portfolioData.forEach((coin, index) => {
+        const card = document.createElement("div");
+        card.className = "glass rounded-2xl p-6 hover-lift animate-fade-in";
+        card.style.animationDelay = `${index * 0.1}s`;
+        
+        const profitColor = coin.profit >= 0 ? 'text-green-500' : 'text-red-500';
+        const profitIcon = coin.profit >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+        
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center space-x-3">
+              <img src="${coin.coinImage}" class="w-12 h-12 rounded-full" onerror="this.src='https://cryptoicons.org/api/icon/${coin.symbol}/200'" />
+              <div>
+                <h3 class="font-bold text-lg">${coin.symbol.toUpperCase()}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">${coin.qty} coins</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="font-bold text-xl">₹${coin.value.toLocaleString('en-IN')}</p>
+              <p class="${profitColor} font-semibold flex items-center justify-end space-x-1">
+                <i class="fas ${profitIcon} text-xs"></i>
+                <span>₹${Math.abs(coin.profit).toLocaleString('en-IN')}</span>
+              </p>
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Buy Price</p>
+              <p class="font-semibold">₹${coin.buy.toLocaleString('en-IN')}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Current Price</p>
+              <p class="font-semibold">₹${coin.livePrice.toLocaleString('en-IN')}</p>
+            </div>
+          </div>
+          
+          <div class="bg-white/10 dark:bg-black/20 rounded-xl p-3 mb-4">
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Profit/Loss</span>
+              <span class="${profitColor} font-bold">${coin.profitPercent.toFixed(2)}%</span>
+            </div>
+          </div>
+          
+          <button onclick="setProfitAlert(${index})" 
+                  class="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white py-3 rounded-xl transition-all duration-300 hover:scale-105 flex items-center justify-center space-x-2">
+            <i class="fas fa-bell"></i>
+            <span>Set Price Alert</span>
+          </button>
+        `;
+        mobilePortfolio.appendChild(card);
+      });
+
+      // Render stats
+      const totalROI = totalInvested > 0 ? ((totalProfit / totalInvested) * 100) : 0;
+      const statsData = [
+        {
+          title: "Total Portfolio Value",
+          value: `₹${totalValue.toLocaleString('en-IN')}`,
+          icon: "fa-wallet",
+          color: "from-blue-500 to-indigo-600"
+        },
+        {
+          title: "Total Invested",
+          value: `₹${totalInvested.toLocaleString('en-IN')}`,
+          icon: "fa-hand-holding-usd",
+          color: "from-purple-500 to-pink-600"
+        },
+        {
+          title: "Net Profit/Loss",
+          value: `₹${totalProfit.toLocaleString('en-IN')}`,
+          icon: totalProfit >= 0 ? "fa-arrow-trend-up" : "fa-arrow-trend-down",
+          color: totalProfit >= 0 ? "from-green-500 to-emerald-600" : "from-red-500 to-pink-600"
+        },
+        {
+          title: "ROI",
+          value: `${totalROI.toFixed(2)}%`,
+          icon: "fa-percentage",
+          color: totalROI >= 0 ? "from-emerald-500 to-cyan-600" : "from-red-500 to-orange-600"
+        }
+      ];
+
+      statsGrid.innerHTML = "";
+      statsData.forEach((stat, index) => {
+        const card = document.createElement("div");
+        card.className = "glass rounded-2xl p-6 hover-lift animate-bounce-in";
+        card.style.animationDelay = `${index * 0.1}s`;
+        
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-12 h-12 bg-gradient-to-r ${stat.color} rounded-xl flex items-center justify-center">
+              <i class="fas ${stat.icon} text-white text-lg"></i>
+            </div>
+            <div class="text-right">
+              <p class="text-2xl font-bold animate-count-up">${stat.value}</p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">${stat.title}</p>
+            </div>
+          </div>
+        `;
+        statsGrid.appendChild(card);
+      });
+
+      updateRemoveSelect();
+    }
+
+    function updateRemoveSelect() {
+      const removeSelect = document.getElementById("removeSelect");
+      removeSelect.innerHTML = `<option value="">Select coin to remove</option>`;
+      portfolio.forEach((coin, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = `${coin.symbol.toUpperCase()} - ${coin.qty} coins`;
+        removeSelect.appendChild(option);
+      });
+    }
+
+    async function addCoin() {
+      const symbol = document.getElementById("coinSymbol").value.trim().toLowerCase();
+      const quantity = parseFloat(document.getElementById("quantity").value);
+      const buyPrice = parseFloat(document.getElementById("buyPrice").value);
+
+      if (!symbol || isNaN(quantity) || isNaN(buyPrice) || quantity <= 0 || buyPrice <= 0) {
+        showNotification("Please enter valid symbol, quantity and buy price", "error");
+        return;
+      }
+
+      const coinId = idMap[symbol] || symbol;
+      
+      // Check if coin exists by trying to fetch its price
+      showLoadingOverlay();
+      const testPrice = await fetchPrice(coinId);
+      hideLoadingOverlay();
+      
+      if (!testPrice) {
+        showNotification(`Cryptocurrency "${symbol.toUpperCase()}" not found. Please check the symbol.`, "error");
+        return;
+      }
+
+      portfolio.push({ symbol, qty: quantity, buy: buyPrice, id: coinId });
+      localStorage.setItem("portfolio", JSON.stringify(portfolio));
+      
+      showNotification(`${symbol.toUpperCase()} added to portfolio successfully!`, "success");
+      
+      // Clear form
+      document.getElementById("coinSymbol").value = "";
+      document.getElementById("quantity").value = "";
+      document.getElementById("buyPrice").value = "";
+      
+      renderPortfolio();
+    }
+
+    function removeSelectedCoin() {
+      const select = document.getElementById("removeSelect");
+      const index = parseInt(select.value);
+      
+      if (isNaN(index)) {
+        showNotification("Please select a coin to remove", "warning");
+        return;
+      }
+
+      const coin = portfolio[index];
+      if (confirm(`Are you sure you want to remove ${coin.symbol.toUpperCase()} from your portfolio?`)) {
+        const key = `${coin.symbol}_${coin.buy}`;
+        delete alerts[key];
+        portfolio.splice(index, 1);
+        localStorage.setItem("portfolio", JSON.stringify(portfolio));
+        localStorage.setItem("alerts", JSON.stringify(alerts));
+        
+        showNotification(`${coin.symbol.toUpperCase()} removed from portfolio`, "success");
+        renderPortfolio();
+      }
+    }
+
+    function setProfitAlert(index) {
+      currentAlertIndex = index;
+      const modal = document.getElementById("alertModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAlertModal() {
+      const modal = document.getElementById("alertModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      currentAlertIndex = null;
+      document.getElementById("alertValue").value = "";
+    }
+
+    function saveAlert() {
+      if (currentAlertIndex === null) return;
+      
+      const coin = portfolio[currentAlertIndex];
+      const alertType = document.getElementById("alertType").value;
+      const alertValue = parseFloat(document.getElementById("alertValue").value);
+      
+      if (isNaN(alertValue) || alertValue <= 0) {
+        showNotification("Please enter a valid alert value", "error");
+        return;
+      }
+      
+      const key = `${coin.symbol}_${coin.buy}`;
+      alerts[key] = { type: alertType, value: alertValue };
+      localStorage.setItem("alerts", JSON.stringify(alerts));
+      
+      const alertText = alertType === "percent" ? `${alertValue}%` : `₹${alertValue}`;
+      showNotification(`Alert set for ${coin.symbol.toUpperCase()}: ${alertText}`, "success");
+      
+      closeAlertModal();
+    }
+
+    function refreshPortfolio() {
+      const refreshIcon = document.getElementById("refresh-icon");
+      refreshIcon.classList.add("fa-spin");
+      showLoadingOverlay();
+      
+      setTimeout(() => {
+        renderPortfolio().then(() => {
+          hideLoadingOverlay();
+          refreshIcon.classList.remove("fa-spin");
+          showNotification("Portfolio updated successfully!", "success");
+        });
+      }, 1000);
+    }
+
+    function exportPortfolio() {
+      if (portfolio.length === 0) {
+        showNotification("No data to export", "warning");
+        return;
+      }
+
+      const dataStr = JSON.stringify(portfolio, null, 2);
+      const dataBlob = new Blob([dataStr], {type: 'application/json'});
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'crypto-portfolio.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      
+      showNotification("Portfolio exported successfully!", "success");
+    }
+
+    function showLoadingOverlay() {
+      const overlay = document.getElementById("loadingOverlay");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+
+    function hideLoadingOverlay() {
+      const overlay = document.getElementById("loadingOverlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    function showNotification(message, type = 'info') {
+      const notifications = document.getElementById("notifications");
+      const notification = document.createElement("div");
+      
+      const colors = {
+        success: "from-green-500 to-emerald-600",
+        error: "from-red-500 to-pink-600",
+        warning: "from-yellow-500 to-orange-500",
+        info: "from-blue-500 to-indigo-600"
+      };
+      
+      const icons = {
+        success: "fa-check-circle",
+        error: "fa-exclamation-circle",
+        warning: "fa-exclamation-triangle",
+        info: "fa-info-circle"
+      };
+      
+      notification.className = `glass rounded-xl p-4 max-w-sm notification hover-lift`;
+      notification.innerHTML = `
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 bg-gradient-to-r ${colors[type]} rounded-full flex items-center justify-center">
+            <i class="fas ${icons[type]} text-white text-sm"></i>
+          </div>
+          <div class="flex-1">
+            <p class="text-sm font-medium">${message}</p>
+          </div>
+          <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      `;
+      
+      notifications.appendChild(notification);
+      
+      // Auto remove after 5 seconds
+      setTimeout(() => {
+        if (notification.parentElement) {
+          notification.style.opacity = '0';
+          notification.style.transform = 'translateX(100%)';
+          setTimeout(() => notification.remove(), 300);
+        }
+      }, 5000);
+    }
+
+    // Theme Toggle Functions
+    function updateThemeButtons() {
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+      const mobileThemeIcon = document.getElementById('mobile-theme-icon');
+      const mobileThemeText = document.getElementById('mobile-theme-text');
+      
+      if (isDark) {
+        themeIcon.className = 'fas fa-sun';
+        themeText.textContent = 'Light';
+        mobileThemeIcon.className = 'fas fa-sun';
+        mobileThemeText.textContent = 'Light Mode';
+      } else {
+        themeIcon.className = 'fas fa-moon';
+        themeText.textContent = 'Dark';
+        mobileThemeIcon.className = 'fas fa-moon';
+        mobileThemeText.textContent = 'Dark Mode';
+      }
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      }
+      updateThemeButtons();
+    }
+
+    // Mobile Menu Toggle
+    document.getElementById("mobile-menu-button").addEventListener("click", () => {
+      const menu = document.getElementById("mobile-menu");
+      menu.classList.toggle("hidden");
+    });
+
+    // Event Listeners
+    document.getElementById("themeToggle")?.addEventListener("click", toggleTheme);
+    document.getElementById("mobileThemeToggle")?.addEventListener("click", toggleTheme);
+
+    // Close modal on outside click
+    document.getElementById("alertModal").addEventListener('click', (e) => {
+      if (e.target.id === 'alertModal') {
+        closeAlertModal();
+      }
+    });
+
+    // Close modal on escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const alertModal = document.getElementById('alertModal');
+        if (!alertModal.classList.contains('hidden')) {
+          closeAlertModal();
+        }
+      }
+    });
+
+    // Form submission with Enter key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const activeElement = document.activeElement;
+        if (activeElement.id === 'coinSymbol' || activeElement.id === 'quantity' || activeElement.id === 'buyPrice') {
+          addCoin();
+        }
+      }
+    });
+
+    // Auto-refresh portfolio every 60 seconds
+    setInterval(() => {
+      if (portfolio.length > 0) {
+        renderPortfolio();
+      }
+    }, 60000);
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        switch(e.key) {
+          case 'a':
+            e.preventDefault();
+            document.getElementById('coinSymbol').focus();
+            break;
+          case 'r':
+            e.preventDefault();
+            refreshPortfolio();
+            break;
+          case 'e':
+            e.preventDefault();
+            exportPortfolio();
+            break;
+        }
+      }
+    });
+
+    // Input validation and formatting
+    document.getElementById('coinSymbol').addEventListener('input', (e) => {
+      e.target.value = e.target.value.toUpperCase();
+    });
+
+    document.getElementById('quantity').addEventListener('input', (e) => {
+      if (e.target.value < 0) e.target.value = 0;
+    });
+
+    document.getElementById('buyPrice').addEventListener('input', (e) => {
+      if (e.target.value < 0) e.target.value = 0;
+    });
+
+    // Intersection Observer for animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    // Initialize
+    window.addEventListener('load', () => {
+      renderPortfolio();
+      
+      // Observe elements for scroll animations
+      setTimeout(() => {
+        document.querySelectorAll('.animate-fade-in, .animate-slide-up, .animate-bounce-in').forEach(el => {
+          observer.observe(el);
+        });
+      }, 100);
+    });
+
+    // Add helpful tooltips
+    document.getElementById('coinSymbol').setAttribute('placeholder', 'e.g., BTC, ETH (Ctrl+A)');
+    
+    // Performance optimization
+    let renderTimeout;
+    function debouncedRender() {
+      clearTimeout(renderTimeout);
+      renderTimeout = setTimeout(renderPortfolio, 300);
+    }
+
+    // Error handling for network issues
+    window.addEventListener('online', () => {
+      showNotification('Connection restored - updating portfolio...', 'success');
+      renderPortfolio();
+    });
+
+    window.addEventListener('offline', () => {
+      showNotification('You are offline - some features may not work', 'warning');
+    });
+  </script>
+</body>
+</html>
